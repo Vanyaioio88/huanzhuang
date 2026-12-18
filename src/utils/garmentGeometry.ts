@@ -267,7 +267,7 @@ export function createTubeGeometry(
 
 /** A gently shaped doll head: round cheeks, a soft jaw and a small chin. */
 export function createHeadGeometry(): THREE.BufferGeometry {
-  const geometry = new THREE.SphereGeometry(0.42, 64, 52);
+  const geometry = new THREE.SphereGeometry(0.45, 64, 52);
   const position = geometry.getAttribute('position') as THREE.BufferAttribute;
 
   for (let i = 0; i < position.count; i++) {

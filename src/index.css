@@ -15,7 +15,7 @@ body,
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
     'Nunito', sans-serif;
-  background: #ffe6f2;
+  background: #fff1f6;
   touch-action: manipulation;
 }
 
@@ -96,11 +96,11 @@ body,
 .wardrobe-panel {
   width: 360px;
   height: 100%;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 251, 253, 0.92);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border-left: 4px solid rgba(255, 255, 255, 0.95);
-  box-shadow: -10px 0 30px rgba(180, 90, 150, 0.14);
+  border-left: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: -12px 0 38px rgba(133, 74, 111, 0.12);
   display: flex;
   flex-direction: column;
   padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
@@ -117,8 +117,8 @@ body,
 .tab-btn {
   aspect-ratio: 1;
   border-radius: 18px;
-  border: 3px solid #ffe0ef;
-  background: #fff6fa;
+  border: 2px solid #f8e4ed;
+  background: #fffafd;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -168,7 +168,7 @@ body,
 .item-card {
   aspect-ratio: 1;
   border-radius: 24px;
-  border: 4px solid #ffe4f2;
+  border: 2px solid #f5e2eb;
   background: #ffffff;
   display: flex;
   flex-direction: column;
@@ -185,8 +185,8 @@ body,
 }
 
 .item-card.selected {
-  border-color: #ff66b2;
-  background: #fff0f7;
+  border-color: #ed8db5;
+  background: #fff3f8;
   transform: scale(1.04);
   box-shadow: 0 8px 18px rgba(255, 102, 178, 0.28);
 }
