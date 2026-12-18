@@ -3,6 +3,7 @@
 给小朋友玩的 3D 换装小游戏：5 种裙装、5 种发型、6 种头饰、5 种背饰、4 种鞋子和 4 个舞台主题，所有服装都由 Three.js 程序化生成，无需下载模型资源。
 
 **线上地址：<https://doll.maltose.cc>**
+**GitHub：<https://github.com/Vanyaioio88/huanzhuang>**
 
 ![换装效果](./previews/desktop-layered-look.png)
 
