@@ -1,0 +1,12 @@
+{
+  // 魔法小衣橱 3D —— 纯静态站点，由 Cloudflare Workers 托管
+  "name": "huanzhuang",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "./dist"
+  },
+  // 绑定到自己的子域名；域名需在当前 Cloudflare 账号中
+  "routes": [
+    { "pattern": "doll.maltose.cc", "custom_domain": true }
+  ]
+}

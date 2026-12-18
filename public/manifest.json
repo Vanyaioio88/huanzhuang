@@ -1,0 +1,10 @@
+{
+  "name": "魔法小衣橱 3D",
+  "short_name": "魔法衣橱",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffe6f2",
+  "theme_color": "#ffd6e8",
+  "orientation": "any",
+  "icons": []
+}
