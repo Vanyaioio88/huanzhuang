@@ -1,14 +1,23 @@
 import {
   ACCESSORY_COLORS,
   BackStyle,
+  BraceletStyle,
   CategoryTab,
   DRESS_COLORS,
   DressStyle,
+  EYE_COLORS,
   HAIR_COLORS,
   HairStyle,
   HeadwearStyle,
+  LIP_COLORS,
+  MAKEUP_LOOKS,
+  MagicItemStyle,
+  MakeupLook,
+  MakeupStyle,
+  NecklaceStyle,
   OutfitState,
   PatternStyle,
+  RingStyle,
   ShoeStyle,
   THEME_CONFIGS,
   ThemeStyle
@@ -24,7 +33,10 @@ interface WardrobeUIProps {
 const TABS: { id: CategoryTab; emoji: string; label: string; color: string }[] = [
   { id: 'dress', emoji: '👗', label: '裙子', color: '#ff85c0' },
   { id: 'hair', emoji: '🎀', label: '发型', color: '#ffb84d' },
+  { id: 'makeup', emoji: '💄', label: '妆容', color: '#ff7b9f' },
   { id: 'headwear', emoji: '👑', label: '头饰', color: '#ffd43b' },
+  { id: 'jewelry', emoji: '💎', label: '首饰', color: '#6ecbff' },
+  { id: 'magic', emoji: '🪄', label: '魔法', color: '#b388ff' },
   { id: 'back', emoji: '🦋', label: '翅膀', color: '#b388ff' },
   { id: 'shoes', emoji: '👠', label: '鞋子', color: '#6ecbff' },
   { id: 'theme', emoji: '🌈', label: '舞台', color: '#63e6be' }
@@ -76,6 +88,40 @@ const SHOE_ITEMS: { id: ShoeStyle; emoji: string; label: string }[] = [
   { id: 'ballet', emoji: '🩰', label: '芭蕾鞋' },
   { id: 'boots', emoji: '👢', label: '小雨靴' },
   { id: 'sneakers', emoji: '👟', label: '运动鞋' }
+];
+
+const MAKEUP_ITEMS: MakeupLook[] = (
+  ['natural', 'peach', 'berry', 'ice', 'fairy'] as MakeupStyle[]
+).map((id) => MAKEUP_LOOKS[id]);
+
+const NECKLACE_ITEMS: { id: NecklaceStyle; emoji: string; label: string }[] = [
+  { id: 'none', emoji: '🚫', label: '不戴' },
+  { id: 'pearl', emoji: '📿', label: '珍珠项链' },
+  { id: 'heart', emoji: '💗', label: '爱心项链' },
+  { id: 'star', emoji: '⭐', label: '星星项链' },
+  { id: 'moon', emoji: '🌙', label: '月亮项链' }
+];
+
+const BRACELET_ITEMS: { id: BraceletStyle; emoji: string; label: string }[] = [
+  { id: 'none', emoji: '🚫', label: '不戴' },
+  { id: 'pearl', emoji: '📿', label: '珍珠手链' },
+  { id: 'ribbon', emoji: '🎀', label: '丝带手链' },
+  { id: 'gold', emoji: '✨', label: '金手链' }
+];
+
+const RING_ITEMS: { id: RingStyle; emoji: string; label: string }[] = [
+  { id: 'none', emoji: '🚫', label: '不戴' },
+  { id: 'gem', emoji: '💍', label: '宝石戒指' },
+  { id: 'flower', emoji: '🌸', label: '花朵戒指' },
+  { id: 'star', emoji: '⭐', label: '星星戒指' }
+];
+
+const MAGIC_ITEMS: { id: MagicItemStyle; emoji: string; label: string }[] = [
+  { id: 'none', emoji: '🚫', label: '不拿' },
+  { id: 'heartwand', emoji: '💖', label: '爱心魔杖' },
+  { id: 'starwand', emoji: '🪄', label: '星星魔杖' },
+  { id: 'moonstaff', emoji: '🌙', label: '月光法杖' },
+  { id: 'butterflywand', emoji: '🦋', label: '蝴蝶魔杖' }
 ];
 
 const THEME_ITEMS: ThemeStyle[] = ['sakura', 'frozen', 'starry', 'meadow'];
@@ -220,6 +266,67 @@ export function WardrobeUI({
           </>
         )}
 
+        {activeTab === 'makeup' && (
+          <>
+            <div className="item-grid">
+              {MAKEUP_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`item-card ${
+                    outfit.makeup === item.id ? 'selected' : ''
+                  }`}
+                  onClick={() => onUpdateOutfit({ makeup: item.id })}
+                  aria-label={item.name}
+                  aria-pressed={outfit.makeup === item.id}
+                  title={item.name}
+                >
+                  <span className="item-emoji">{item.emoji}</span>
+                  <span className="item-caption">{item.name}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="sub-section">
+              <div className="section-label">唇色</div>
+              <div className="swatch-row">
+                {LIP_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`color-dot ${
+                      outfit.lipColor === c.hex ? 'selected' : ''
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                    onClick={() => onUpdateOutfit({ lipColor: c.hex })}
+                    aria-label={c.name}
+                    title={c.name}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="sub-section">
+              <div className="section-label">美瞳</div>
+              <div className="swatch-row">
+                {EYE_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`color-dot ${
+                      outfit.eyeColor === c.hex ? 'selected' : ''
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                    onClick={() => onUpdateOutfit({ eyeColor: c.hex })}
+                    aria-label={c.name}
+                    title={c.name}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
         {activeTab === 'headwear' && (
           <>
             <div className="item-grid">
@@ -259,6 +366,125 @@ export function WardrobeUI({
                 </div>
               </div>
             )}
+          </>
+        )}
+
+        {activeTab === 'jewelry' && (
+          <>
+            <div className="sub-section">
+              <div className="section-label">首饰颜色</div>
+              <div className="swatch-row">
+                {ACCESSORY_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`color-dot ${
+                      outfit.jewelryColor === c.hex ? 'selected' : ''
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                    onClick={() => onUpdateOutfit({ jewelryColor: c.hex })}
+                    aria-label={c.name}
+                    title={c.name}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="sub-section">
+              <div className="section-label">项链</div>
+              <div className="item-grid">
+                {NECKLACE_ITEMS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`item-card ${
+                      outfit.necklace === item.id ? 'selected' : ''
+                    }`}
+                    onClick={() => onUpdateOutfit({ necklace: item.id })}
+                    aria-label={item.label}
+                    aria-pressed={outfit.necklace === item.id}
+                    title={item.label}
+                  >
+                    <span className="item-emoji">{item.emoji}</span>
+                    <span className="item-caption">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sub-section">
+              <div className="section-label">手链</div>
+              <div className="item-grid">
+                {BRACELET_ITEMS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`item-card ${
+                      outfit.bracelet === item.id ? 'selected' : ''
+                    }`}
+                    onClick={() => onUpdateOutfit({ bracelet: item.id })}
+                    aria-label={item.label}
+                    aria-pressed={outfit.bracelet === item.id}
+                    title={item.label}
+                  >
+                    <span className="item-emoji">{item.emoji}</span>
+                    <span className="item-caption">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sub-section">
+              <div className="section-label">戒指</div>
+              <div className="item-grid">
+                {RING_ITEMS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`item-card ${
+                      outfit.ring === item.id ? 'selected' : ''
+                    }`}
+                    onClick={() => onUpdateOutfit({ ring: item.id })}
+                    aria-label={item.label}
+                    aria-pressed={outfit.ring === item.id}
+                    title={item.label}
+                  >
+                    <span className="item-emoji">{item.emoji}</span>
+                    <span className="item-caption">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'magic' && (
+          <>
+            <div className="item-grid">
+              {MAGIC_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`item-card ${
+                    outfit.magicItem === item.id ? 'selected' : ''
+                  }`}
+                  onClick={() => onUpdateOutfit({ magicItem: item.id }, true)}
+                  aria-label={item.label}
+                  aria-pressed={outfit.magicItem === item.id}
+                  title={item.label}
+                >
+                  <span className="item-emoji">{item.emoji}</span>
+                  <span className="item-caption">{item.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="sub-section">
+              <div className="section-label">✨ 小魔法</div>
+              <p className="tip-text">
+                拿上魔杖后点一下左上角的「转圈圈」，娃娃会高举魔杖转一个圈。
+              </p>
+            </div>
           </>
         )}
 

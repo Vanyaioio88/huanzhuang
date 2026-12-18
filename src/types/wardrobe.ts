@@ -5,11 +5,19 @@ export type HeadwearStyle = 'none' | 'tiara' | 'bow' | 'bunny' | 'cat' | 'witch'
 export type BackStyle = 'none' | 'butterfly' | 'angel' | 'backpack' | 'cape';
 export type ShoeStyle = 'maryjane' | 'ballet' | 'boots' | 'sneakers';
 export type ThemeStyle = 'sakura' | 'frozen' | 'starry' | 'meadow';
+export type MakeupStyle = 'natural' | 'peach' | 'berry' | 'ice' | 'fairy';
+export type NecklaceStyle = 'none' | 'pearl' | 'heart' | 'star' | 'moon';
+export type BraceletStyle = 'none' | 'pearl' | 'ribbon' | 'gold';
+export type RingStyle = 'none' | 'gem' | 'flower' | 'star';
+export type MagicItemStyle = 'none' | 'heartwand' | 'starwand' | 'moonstaff' | 'butterflywand';
 
 export type CategoryTab =
   | 'dress'
   | 'hair'
+  | 'makeup'
   | 'headwear'
+  | 'jewelry'
+  | 'magic'
   | 'back'
   | 'shoes'
   | 'theme';
@@ -28,6 +36,14 @@ export interface OutfitState {
   shoeStyle: ShoeStyle;
   shoeColor: string;
   theme: ThemeStyle;
+  makeup: MakeupStyle;
+  lipColor: string;
+  eyeColor: string;
+  necklace: NecklaceStyle;
+  bracelet: BraceletStyle;
+  ring: RingStyle;
+  jewelryColor: string;
+  magicItem: MagicItemStyle;
 }
 
 export const HAIR_COLORS = [
@@ -63,6 +79,87 @@ export const ACCESSORY_COLORS = [
   { id: 'white', name: '奶霜白', hex: '#ffffff' },
   { id: 'coral', name: '珊瑚红', hex: '#ff7b7b' }
 ];
+
+export const LIP_COLORS = [
+  { id: 'rose', name: '玫瑰粉', hex: '#e86f88' },
+  { id: 'cherry', name: '樱桃红', hex: '#d6425e' },
+  { id: 'peach', name: '蜜桃橘', hex: '#ff9177' },
+  { id: 'berry', name: '莓果紫', hex: '#b3477f' },
+  { id: 'nude', name: '裸杏色', hex: '#c98d7d' },
+  { id: 'coral', name: '珊瑚粉', hex: '#f28d86' }
+];
+
+export const EYE_COLORS = [
+  { id: 'cocoa', name: '可可棕', hex: '#2b1d31' },
+  { id: 'violet', name: '紫罗兰', hex: '#663b8c' },
+  { id: 'ocean', name: '海洋蓝', hex: '#2d5c99' },
+  { id: 'forest', name: '森林绿', hex: '#2f6e59' },
+  { id: 'amber', name: '琥珀棕', hex: '#8b5a2b' },
+  { id: 'sakura', name: '樱花棕', hex: '#8a4565' }
+];
+
+export interface MakeupLook {
+  id: MakeupStyle;
+  name: string;
+  emoji: string;
+  blush: string;
+  blushOpacity: number;
+  eyeshadow: string;
+  eyeshadowOpacity: number;
+  glitter?: string;
+}
+
+export const MAKEUP_LOOKS: Record<MakeupStyle, MakeupLook> = {
+  natural: {
+    id: 'natural',
+    name: '清透日常',
+    emoji: '🌷',
+    blush: '#ff8fa8',
+    blushOpacity: 0.82,
+    eyeshadow: '#e8b2a5',
+    eyeshadowOpacity: 0.2
+  },
+  peach: {
+    id: 'peach',
+    name: '蜜桃甜心',
+    emoji: '🍑',
+    blush: '#ff927e',
+    blushOpacity: 0.92,
+    eyeshadow: '#f5ae78',
+    eyeshadowOpacity: 0.34,
+    glitter: '#ffe0a3'
+  },
+  berry: {
+    id: 'berry',
+    name: '莓果星光',
+    emoji: '🫐',
+    blush: '#ed88ad',
+    blushOpacity: 0.88,
+    eyeshadow: '#a46cc4',
+    eyeshadowOpacity: 0.4,
+    glitter: '#e8c6ff'
+  },
+  ice: {
+    id: 'ice',
+    name: '冰雪精灵',
+    emoji: '❄️',
+    blush: '#ffa1bd',
+    blushOpacity: 0.76,
+    eyeshadow: '#79c8ff',
+    eyeshadowOpacity: 0.36,
+    glitter: '#effaff'
+  },
+  fairy: {
+    id: 'fairy',
+    name: '精灵金粉',
+    emoji: '✨',
+    blush: '#ffa48d',
+    blushOpacity: 0.9,
+    eyeshadow: '#dbb655',
+    eyeshadowOpacity: 0.38,
+    glitter: '#ffe681'
+  }
+};
 
 export const THEME_CONFIGS: Record<
   ThemeStyle,
@@ -137,7 +234,15 @@ export const DEFAULT_OUTFIT: OutfitState = {
   backColor: '#ffb3e6',
   shoeStyle: 'maryjane',
   shoeColor: '#ff7eb6',
-  theme: 'sakura'
+  theme: 'sakura',
+  makeup: 'natural',
+  lipColor: '#e86f88',
+  eyeColor: '#2b1d31',
+  necklace: 'pearl',
+  bracelet: 'none',
+  ring: 'none',
+  jewelryColor: '#ffd24c',
+  magicItem: 'starwand'
 };
 
 function pick<T>(arr: readonly T[]): T {
@@ -162,6 +267,14 @@ export function generateRandomOutfit(currentTheme: ThemeStyle): OutfitState {
     backColor: dressColorObj.hex,
     shoeStyle: pick(['maryjane', 'ballet', 'boots', 'sneakers'] as const),
     shoeColor: dressColorObj.hex,
-    theme: currentTheme
+    theme: currentTheme,
+    makeup: pick(['natural', 'peach', 'berry', 'ice', 'fairy'] as const),
+    lipColor: pick(LIP_COLORS).hex,
+    eyeColor: pick(EYE_COLORS).hex,
+    necklace: pick(['pearl', 'heart', 'star', 'moon', 'none'] as const),
+    bracelet: pick(['pearl', 'ribbon', 'gold', 'none'] as const),
+    ring: pick(['gem', 'flower', 'star', 'none'] as const),
+    jewelryColor: accColorObj.hex,
+    magicItem: pick(['heartwand', 'starwand', 'moonstaff', 'butterflywand', 'none'] as const)
   };
 }

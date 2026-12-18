@@ -583,3 +583,169 @@ export const CAPE = createRevolvedSurface(
     hemWaveCount: 8
   }
 );
+
+/* -------------------------------------------------------------------------- */
+/*  Jewelry & magic props                                                     */
+/* -------------------------------------------------------------------------- */
+
+function createStarGeometry(
+  outerRadius: number,
+  innerRatio = 0.46,
+  depth = 0.016,
+  bevel = 0.005
+): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const angle = Math.PI / 2 + (i * Math.PI) / 5;
+    const radius = i % 2 === 0 ? outerRadius : outerRadius * innerRatio;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+    curveSegments: 8,
+    steps: 1
+  });
+  geometry.translate(0, 0, -depth / 2);
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function createHeartGeometry(
+  size: number,
+  depth = 0.018,
+  bevel = 0.006
+): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -size * 0.95);
+  shape.bezierCurveTo(
+    -size * 1.28,
+    -size * 0.18,
+    -size * 0.95,
+    size * 0.86,
+    -size * 0.32,
+    size * 0.72
+  );
+  shape.bezierCurveTo(-size * 0.1, size * 0.66, 0, size * 0.5, 0, size * 0.34);
+  shape.bezierCurveTo(0, size * 0.5, size * 0.1, size * 0.66, size * 0.32, size * 0.72);
+  shape.bezierCurveTo(
+    size * 0.95,
+    size * 0.86,
+    size * 1.28,
+    -size * 0.18,
+    0,
+    -size * 0.95
+  );
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+    curveSegments: 18,
+    steps: 1
+  });
+  geometry.translate(0, 0, -depth / 2);
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/** A crescent moon opening to the right, built from two arcs. */
+function createCrescentGeometry(
+  size: number,
+  depth = 0.018,
+  bevel = 0.006
+): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  const inner = size * 0.82;
+  const offset = size * 0.34;
+  const steps = 26;
+
+  for (let i = 0; i <= steps; i++) {
+    const angle = Math.PI / 3 + (i / steps) * ((Math.PI * 4) / 3);
+    const x = Math.cos(angle) * size - size * 0.13;
+    const y = Math.sin(angle) * size;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  for (let i = 0; i <= steps; i++) {
+    const angle = (Math.PI * 5) / 3 - (i / steps) * ((Math.PI * 4) / 3);
+    shape.lineTo(offset + Math.cos(angle) * inner - size * 0.13, Math.sin(angle) * inner);
+  }
+  shape.closePath();
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+    curveSegments: 8,
+    steps: 1
+  });
+  geometry.translate(0, 0, -depth / 2);
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+export const PENDANT_HEART = createHeartGeometry(0.047, 0.018, 0.006);
+export const PENDANT_STAR = createStarGeometry(0.052, 0.46, 0.016, 0.006);
+export const PENDANT_MOON = createCrescentGeometry(0.056, 0.018, 0.006);
+
+export const WAND_STAR = createStarGeometry(0.085, 0.46, 0.026, 0.008);
+export const WAND_HEART = createHeartGeometry(0.074, 0.026, 0.008);
+export const STAFF_MOON = createCrescentGeometry(0.12, 0.032, 0.01);
+
+export const NECKLACE_CHAIN = createTubeGeometry(
+  [
+    [-0.115, 1.148, 0.105],
+    [-0.143, 1.1, 0.15],
+    [-0.13, 1.055, 0.185],
+    [-0.07, 1.02, 0.213],
+    [0, 1.005, 0.224],
+    [0.07, 1.02, 0.213],
+    [0.13, 1.055, 0.185],
+    [0.143, 1.1, 0.15],
+    [0.115, 1.148, 0.105]
+  ],
+  0.0075,
+  44,
+  8
+);
+
+const necklaceCurve = new THREE.CatmullRomCurve3(
+  [
+    [-0.115, 1.148, 0.105],
+    [-0.143, 1.1, 0.15],
+    [-0.13, 1.055, 0.185],
+    [-0.07, 1.02, 0.213],
+    [0, 1.005, 0.224],
+    [0.07, 1.02, 0.213],
+    [0.13, 1.055, 0.185],
+    [0.143, 1.1, 0.15],
+    [0.115, 1.148, 0.105]
+  ].map(([x, y, z]) => new THREE.Vector3(x, y, z))
+);
+
+export const NECKLACE_PEARLS = Array.from({ length: 15 }, (_, i) => {
+  const point = necklaceCurve.getPoint(i / 14);
+  return [point.x, point.y, point.z] as [number, number, number];
+});
+
+/** Points for the small floating sparkles around a wand's jewel. */
+export const MAGIC_SPARKLES = [
+  [0.13, 0.03, 0.02],
+  [-0.11, 0.1, -0.03],
+  [0.07, 0.17, -0.02],
+  [-0.13, -0.04, 0.04],
+  [0.04, -0.1, 0.06],
+  [-0.02, 0.24, 0.01]
+] as const;
