@@ -14,11 +14,13 @@ import * as G from '../utils/dollGeometry';
 interface DollProps {
   outfit: OutfitState;
   celebrateTrigger: number;
+  inspectJewelry?: boolean;
 }
 
 const SKIN_COLOR = '#ffe0cc';
 const TAU = Math.PI * 2;
 const SAILOR_BOW = '#ff5c88';
+const ARM_REST_ANGLE = 0.5;
 
 const PEARL_MATERIAL = new THREE.MeshPhysicalMaterial({
   color: '#fff9f1',
@@ -528,6 +530,131 @@ function Hair({
               sheenColor="#ffffff"
             />
           </mesh>
+        </group>
+      )}
+
+      {/* 6 · High, side-swept ponytail */}
+      {outfit.hairStyle === 'ponytail' && (
+        <group>
+          <mesh position={[0, 0.43, -0.15]} material={material} castShadow>
+            <sphereGeometry args={[0.132, 28, 22]} />
+          </mesh>
+          <mesh position={[0.065, 0.385, -0.23]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <torusGeometry args={[0.1, 0.023, 12, 30]} />
+            <meshPhysicalMaterial
+              color={outfit.dressColor}
+              roughness={0.36}
+              sheen={0.45}
+              sheenColor="#ffffff"
+            />
+          </mesh>
+          {[
+            [0.07, 0.375, -0.23, 0.1],
+            [0.17, 0.325, -0.25, 0.11],
+            [0.28, 0.255, -0.25, 0.116],
+            [0.37, 0.16, -0.21, 0.11],
+            [0.44, 0.04, -0.14, 0.1],
+            [0.46, -0.1, -0.08, 0.09],
+            [0.42, -0.24, -0.03, 0.08],
+            [0.35, -0.36, 0.0, 0.068],
+            [0.28, -0.46, 0.015, 0.055],
+            [0.23, -0.52, 0.02, 0.042]
+          ].map(([x, y, z, r], i) => (
+            <mesh key={i} position={[x, y, z]} scale={[1, 1.04, 0.92]} material={material} castShadow>
+              <sphereGeometry args={[r, 24, 20]} />
+            </mesh>
+          ))}
+          <mesh position={[0.28, -0.462, 0.015]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <torusGeometry args={[0.05, 0.016, 10, 24]} />
+            <meshPhysicalMaterial
+              color={outfit.accentColor}
+              roughness={0.38}
+              sheen={0.45}
+              sheenColor="#ffffff"
+            />
+          </mesh>
+        </group>
+      )}
+
+      {/* 7 · Twin braids with tiny bows */}
+      {outfit.hairStyle === 'braids' && (
+        <group>
+          {[-1, 1].map((side) => (
+            <group key={side}>
+              {[0, 1, 2, 3, 4, 5].map((i) => {
+                const radius = 0.085 - i * 0.006;
+                const x =
+                  side * (0.405 + i * 0.007 + (i % 2 === 0 ? 0.022 : -0.022));
+                return (
+                  <mesh
+                    key={i}
+                    position={[x, 0.055 - i * 0.105, 0.085 - i * 0.006]}
+                    scale={[1, 0.96, 0.86]}
+                    material={material}
+                    castShadow
+                  >
+                    <sphereGeometry args={[radius, 22, 18]} />
+                  </mesh>
+                );
+              })}
+              <mesh position={[side * 0.43, -0.575, 0.048]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <torusGeometry args={[0.045, 0.016, 10, 24]} />
+                <meshPhysicalMaterial
+                  color={outfit.dressColor}
+                  roughness={0.36}
+                  sheen={0.45}
+                  sheenColor="#ffffff"
+                />
+              </mesh>
+              <mesh
+                position={[side * 0.43, -0.645, 0.04]}
+                scale={[0.9, 1.35, 0.86]}
+                material={material}
+                castShadow
+              >
+                <sphereGeometry args={[0.05, 20, 16]} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {/* 8 · Fluffy short curls */}
+      {outfit.hairStyle === 'curly' && (
+        <group>
+          {[-1, 1].map((side) => (
+            <group key={side}>
+              {[
+                [0.38, 0.2, 0.11, 0.085],
+                [0.43, 0.08, 0.1, 0.1],
+                [0.335, 0.03, 0.205, 0.075],
+                [0.41, -0.07, 0.17, 0.085],
+                [0.35, -0.17, 0.205, 0.075],
+                [0.43, -0.24, 0.1, 0.085],
+                [0.32, -0.3, 0.18, 0.075],
+                [0.25, -0.38, 0.1, 0.08]
+              ].map(([x, y, z, r], i) => (
+                <mesh
+                  key={i}
+                  position={[side * x, y, z]}
+                  scale={[1.05, 0.96, 0.92]}
+                  material={material}
+                  castShadow
+                >
+                  <sphereGeometry args={[r, 22, 18]} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+          {[
+            [-0.16, -0.4, -0.06, 0.115],
+            [0, -0.43, -0.1, 0.13],
+            [0.16, -0.4, -0.06, 0.115]
+          ].map(([x, y, z, r], i) => (
+            <mesh key={i} position={[x, y, z]} material={material} castShadow>
+              <sphereGeometry args={[r, 24, 20]} />
+            </mesh>
+          ))}
         </group>
       )}
     </group>
@@ -1095,6 +1222,93 @@ function ArmJewelry({
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Glasses                                                                   */
+/* -------------------------------------------------------------------------- */
+
+function Glasses({
+  outfit,
+  frameMaterial
+}: {
+  outfit: OutfitState;
+  frameMaterial: THREE.Material;
+}) {
+  if (outfit.glasses === 'none') return null;
+
+  const style = outfit.glasses;
+  const isShades = style === 'shades';
+  const lensColor = isShades ? '#241d2c' : '#e6f2ff';
+  const lensOpacity = isShades ? 0.74 : 0.2;
+  const yPosition = style === 'heart' ? -0.018 : style === 'star' ? -0.02 : -0.035;
+
+  const lensProps = {
+    color: lensColor,
+    transparent: true,
+    opacity: lensOpacity,
+    roughness: 0.12,
+    clearcoat: 0.5,
+    clearcoatRoughness: 0.1,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  };
+
+  return (
+    <group>
+      <mesh geometry={G.GLASSES_BRIDGE} material={frameMaterial} />
+      <mesh geometry={G.GLASSES_TEMPLE_LEFT} material={frameMaterial} />
+      <mesh geometry={G.GLASSES_TEMPLE_RIGHT} material={frameMaterial} />
+
+      {[-1, 1].map((side) => (
+        <group
+          key={side}
+          position={[side * 0.153, yPosition, 0.427]}
+        >
+          {(style === 'round' || style === 'shades') && (
+            <>
+              <mesh
+                rotation={[0, 0, 0]}
+                scale={[1.02, 1.13, 1]}
+                material={frameMaterial}
+                castShadow
+              >
+                <torusGeometry args={[0.079, isShades ? 0.0115 : 0.0105, 14, 44]} />
+              </mesh>
+              <mesh scale={[1.02, 1.13, 1]}>
+                <circleGeometry args={[0.071, 48]} />
+                <meshPhysicalMaterial {...lensProps} />
+              </mesh>
+              {isShades && (
+                <mesh position={[-0.025, 0.035, 0.006]} rotation={[0, 0, -0.5]} scale={[1, 0.32, 1]}>
+                  <planeGeometry args={[0.045, 0.018]} />
+                  <meshBasicMaterial color="#ffffff" transparent opacity={0.22} depthWrite={false} />
+                </mesh>
+              )}
+            </>
+          )}
+
+          {style === 'heart' && (
+            <>
+              <mesh geometry={G.GLASSES_HEART_FRAME} material={frameMaterial} castShadow />
+              <mesh geometry={G.PENDANT_HEART} position={[0, 0.001, -0.002]} scale={[1.6, 1.6, 0.8]}>
+                <meshPhysicalMaterial {...lensProps} />
+              </mesh>
+            </>
+          )}
+
+          {style === 'star' && (
+            <>
+              <mesh geometry={G.GLASSES_STAR_FRAME} material={frameMaterial} castShadow />
+              <mesh geometry={G.PENDANT_STAR} position={[0, 0, -0.002]} scale={[1.15, 1.15, 0.8]}>
+                <meshPhysicalMaterial {...lensProps} />
+              </mesh>
+            </>
+          )}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Magic wand / staff                                                        */
 /* -------------------------------------------------------------------------- */
 
@@ -1283,12 +1497,13 @@ interface AnimationState {
   hopElapsed: number;
   hopDuration: number;
   armLift: number;
+  inspectLift: number;
   nextBlink: number;
   blinkStart: number;
   secondBlinkStart: number;
 }
 
-export function Doll({ outfit, celebrateTrigger }: DollProps) {
+export function Doll({ outfit, celebrateTrigger, inspectJewelry = false }: DollProps) {
   const rootRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
   const leftEyeRef = useRef<THREE.Group>(null);
@@ -1309,6 +1524,7 @@ export function Doll({ outfit, celebrateTrigger }: DollProps) {
     hopElapsed: 1,
     hopDuration: 0.72,
     armLift: 0,
+    inspectLift: 0,
     nextBlink: 1.8,
     blinkStart: -10,
     secondBlinkStart: -10
@@ -1406,6 +1622,18 @@ export function Doll({ outfit, celebrateTrigger }: DollProps) {
     [outfit.jewelryColor]
   );
 
+  const glassesMaterial = useFreshMaterial(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: outfit.glassesColor,
+        metalness: 0.55,
+        roughness: 0.27,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.22
+      }),
+    [outfit.glassesColor]
+  );
+
   const tulleAccentMaterial = useFreshMaterial(
     () =>
       new THREE.MeshPhysicalMaterial({
@@ -1477,16 +1705,22 @@ export function Doll({ outfit, celebrateTrigger }: DollProps) {
 
     // Arms follow the celebration smoothly instead of jumping between poses.
     anim.armLift = THREE.MathUtils.damp(anim.armLift, celebrate, 7.5, dt);
+    anim.inspectLift = THREE.MathUtils.damp(anim.inspectLift, inspectJewelry ? 1 : 0, 6.5, dt);
     const armSwing = Math.sin(t * 1.9) * 0.042;
     if (leftArmRef.current) {
-      leftArmRef.current.rotation.z = -0.34 - armSwing - anim.armLift * 0.58;
+      leftArmRef.current.rotation.z =
+        -ARM_REST_ANGLE - armSwing - anim.armLift * 0.58 - anim.inspectLift * 0.2;
+      leftArmRef.current.rotation.x = -0.07 - anim.inspectLift * 0.42;
     }
     if (rightArmRef.current) {
-      rightArmRef.current.rotation.z = 0.34 + armSwing + anim.armLift * 0.58;
+      rightArmRef.current.rotation.z =
+        ARM_REST_ANGLE + armSwing + anim.armLift * 0.58 + anim.inspectLift * 0.2;
+      rightArmRef.current.rotation.x = -0.07 - anim.inspectLift * 0.42;
     }
     if (magicRef.current) {
       // Keep the wand angled outward while the arm lifts during a twirl.
-      magicRef.current.rotation.z = -0.68 - anim.armLift * 0.48;
+      magicRef.current.rotation.z =
+        -0.68 - anim.armLift * 0.48 - anim.inspectLift * 0.2;
     }
 
     // A soft, slightly delayed head tilt.
@@ -1503,6 +1737,12 @@ export function Doll({ outfit, celebrateTrigger }: DollProps) {
         headRef.current.rotation.x,
         targetX,
         3.2,
+        dt
+      );
+      headRef.current.rotation.y = THREE.MathUtils.damp(
+        headRef.current.rotation.y,
+        Math.sin(t * 0.55) * 0.045,
+        2.6,
         dt
       );
     }
@@ -1583,7 +1823,7 @@ export function Doll({ outfit, celebrateTrigger }: DollProps) {
             key={side}
             ref={ref}
             position={[side * 0.25, 1.07, 0]}
-            rotation={[0, 0, side * 0.34]}
+            rotation={[-0.07, 0, side * ARM_REST_ANGLE]}
           >
             <mesh
               geometry={G.PUFF_SLEEVE}
@@ -1980,10 +2220,23 @@ export function Doll({ outfit, celebrateTrigger }: DollProps) {
             </group>
           ))}
 
-        {/* Tiny nose */}
-        <mesh position={[0, -0.085, 0.41]} castShadow>
-          <sphereGeometry args={[0.017, 16, 12]} />
-          <meshPhysicalMaterial color="#f7bfa7" roughness={0.68} />
+        {/* Sculpted little nose: a soft bridge and a slightly raised tip */}
+        <mesh
+          position={[0, -0.05, 0.405]}
+          rotation={[-0.28, 0, 0]}
+          material={SKIN_MATERIAL}
+          castShadow
+        >
+          <capsuleGeometry args={[0.011, 0.045, 10, 18]} />
+        </mesh>
+        <mesh position={[0, -0.086, 0.421]} scale={[1.1, 0.86, 1.05]} castShadow>
+          <sphereGeometry args={[0.02, 22, 16]} />
+          <meshPhysicalMaterial
+            color="#f8c1a9"
+            roughness={0.58}
+            clearcoat={0.07}
+            clearcoatRoughness={0.55}
+          />
         </mesh>
 
         {/* Sweet smile */}
@@ -1996,9 +2249,19 @@ export function Doll({ outfit, celebrateTrigger }: DollProps) {
             clearcoatRoughness={0.32}
           />
         </mesh>
+        <mesh position={[0, -0.183, 0.395]} scale={[1, 0.36, 0.45]}>
+          <sphereGeometry args={[0.04, 22, 16]} />
+          <meshPhysicalMaterial
+            color={outfit.lipColor}
+            roughness={0.38}
+            clearcoat={0.3}
+            clearcoatRoughness={0.28}
+          />
+        </mesh>
 
         <Hair outfit={outfit} material={hairMaterial} />
         <Headwear outfit={outfit} />
+        <Glasses outfit={outfit} frameMaterial={glassesMaterial} />
       </group>
     </group>
   );

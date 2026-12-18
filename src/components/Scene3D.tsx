@@ -13,6 +13,7 @@ export interface Scene3DHandle {
 interface Scene3DProps {
   outfit: OutfitState;
   celebrateTrigger: number;
+  inspectJewelry?: boolean;
 }
 
 function StagePodium({
@@ -52,7 +53,7 @@ function StagePodium({
 }
 
 export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>(
-  function Scene3D({ outfit, celebrateTrigger }, ref) {
+  function Scene3D({ outfit, celebrateTrigger, inspectJewelry = false }, ref) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const theme = THEME_CONFIGS[outfit.theme];
 
@@ -151,7 +152,11 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>(
 
           {/* The Doll + Stage */}
           <group position={[0, -0.82, 0]}>
-            <Doll outfit={outfit} celebrateTrigger={celebrateTrigger} />
+            <Doll
+              outfit={outfit}
+              celebrateTrigger={celebrateTrigger}
+              inspectJewelry={inspectJewelry}
+            />
             <SparkleBurst trigger={celebrateTrigger} />
             <StagePodium
               mainColor={theme.podiumMain}

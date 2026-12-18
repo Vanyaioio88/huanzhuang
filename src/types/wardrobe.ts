@@ -1,4 +1,12 @@
-export type HairStyle = 'pigtails' | 'buns' | 'long' | 'bob' | 'princess';
+export type HairStyle =
+  | 'pigtails'
+  | 'buns'
+  | 'long'
+  | 'bob'
+  | 'princess'
+  | 'ponytail'
+  | 'braids'
+  | 'curly';
 export type DressStyle = 'ballgown' | 'cake' | 'pinafore' | 'tutu' | 'sailor';
 export type PatternStyle = 'solid' | 'dots' | 'stripes' | 'stars' | 'hearts';
 export type HeadwearStyle = 'none' | 'tiara' | 'bow' | 'bunny' | 'cat' | 'witch';
@@ -10,11 +18,13 @@ export type NecklaceStyle = 'none' | 'pearl' | 'heart' | 'star' | 'moon';
 export type BraceletStyle = 'none' | 'pearl' | 'ribbon' | 'gold';
 export type RingStyle = 'none' | 'gem' | 'flower' | 'star';
 export type MagicItemStyle = 'none' | 'heartwand' | 'starwand' | 'moonstaff' | 'butterflywand';
+export type GlassesStyle = 'none' | 'round' | 'heart' | 'star' | 'shades';
 
 export type CategoryTab =
   | 'dress'
   | 'hair'
   | 'makeup'
+  | 'glasses'
   | 'headwear'
   | 'jewelry'
   | 'magic'
@@ -44,6 +54,8 @@ export interface OutfitState {
   ring: RingStyle;
   jewelryColor: string;
   magicItem: MagicItemStyle;
+  glasses: GlassesStyle;
+  glassesColor: string;
 }
 
 export const HAIR_COLORS = [
@@ -242,7 +254,9 @@ export const DEFAULT_OUTFIT: OutfitState = {
   bracelet: 'none',
   ring: 'none',
   jewelryColor: '#ffd24c',
-  magicItem: 'starwand'
+  magicItem: 'starwand',
+  glasses: 'none',
+  glassesColor: '#ffd24c'
 };
 
 function pick<T>(arr: readonly T[]): T {
@@ -255,7 +269,16 @@ export function generateRandomOutfit(currentTheme: ThemeStyle): OutfitState {
   const accColorObj = pick(ACCESSORY_COLORS);
 
   return {
-    hairStyle: pick(['pigtails', 'buns', 'long', 'bob', 'princess'] as const),
+    hairStyle: pick([
+      'pigtails',
+      'buns',
+      'long',
+      'bob',
+      'princess',
+      'ponytail',
+      'braids',
+      'curly'
+    ] as const),
     hairColor: hairColorObj.hex,
     dressStyle: pick(['ballgown', 'cake', 'pinafore', 'tutu', 'sailor'] as const),
     dressColor: dressColorObj.hex,
@@ -275,6 +298,8 @@ export function generateRandomOutfit(currentTheme: ThemeStyle): OutfitState {
     bracelet: pick(['pearl', 'ribbon', 'gold', 'none'] as const),
     ring: pick(['gem', 'flower', 'star', 'none'] as const),
     jewelryColor: accColorObj.hex,
-    magicItem: pick(['heartwand', 'starwand', 'moonstaff', 'butterflywand', 'none'] as const)
+    magicItem: pick(['heartwand', 'starwand', 'moonstaff', 'butterflywand', 'none'] as const),
+    glasses: pick(['none', 'round', 'heart', 'star', 'shades'] as const),
+    glassesColor: accColorObj.hex
   };
 }

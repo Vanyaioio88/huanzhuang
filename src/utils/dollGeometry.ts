@@ -588,12 +588,7 @@ export const CAPE = createRevolvedSurface(
 /*  Jewelry & magic props                                                     */
 /* -------------------------------------------------------------------------- */
 
-function createStarGeometry(
-  outerRadius: number,
-  innerRatio = 0.46,
-  depth = 0.016,
-  bevel = 0.005
-): THREE.ExtrudeGeometry {
+function createStarShape(outerRadius: number, innerRatio = 0.46): THREE.Shape {
   const shape = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
     const angle = Math.PI / 2 + (i * Math.PI) / 5;
@@ -604,6 +599,16 @@ function createStarGeometry(
     else shape.lineTo(x, y);
   }
   shape.closePath();
+  return shape;
+}
+
+function createStarGeometry(
+  outerRadius: number,
+  innerRatio = 0.46,
+  depth = 0.016,
+  bevel = 0.005
+): THREE.ExtrudeGeometry {
+  const shape = createStarShape(outerRadius, innerRatio);
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: true,
@@ -618,11 +623,7 @@ function createStarGeometry(
   return geometry;
 }
 
-function createHeartGeometry(
-  size: number,
-  depth = 0.018,
-  bevel = 0.006
-): THREE.ExtrudeGeometry {
+function createHeartShape(size: number): THREE.Shape {
   const shape = new THREE.Shape();
   shape.moveTo(0, -size * 0.95);
   shape.bezierCurveTo(
@@ -644,6 +645,15 @@ function createHeartGeometry(
     -size * 0.95
   );
   shape.closePath();
+  return shape;
+}
+
+function createHeartGeometry(
+  size: number,
+  depth = 0.018,
+  bevel = 0.006
+): THREE.ExtrudeGeometry {
+  const shape = createHeartShape(size);
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: true,
@@ -704,6 +714,19 @@ export const WAND_STAR = createStarGeometry(0.085, 0.46, 0.026, 0.008);
 export const WAND_HEART = createHeartGeometry(0.074, 0.026, 0.008);
 export const STAFF_MOON = createCrescentGeometry(0.12, 0.032, 0.01);
 
+function createOutlineTube(shape: THREE.Shape, tubeRadius: number): THREE.TubeGeometry {
+  const points = shape.getPoints(72).map((point) => new THREE.Vector3(point.x, point.y, 0));
+  if (points.length > 1 && points[0].distanceTo(points[points.length - 1]) < 0.00001) {
+    points.pop();
+  }
+  const curve = new THREE.CatmullRomCurve3(points, true, 'centripetal');
+  return new THREE.TubeGeometry(curve, 110, tubeRadius, 10, true);
+}
+
+/** Hollow heart and star rims for novelty glasses. */
+export const GLASSES_HEART_FRAME = createOutlineTube(createHeartShape(0.094), 0.0065);
+export const GLASSES_STAR_FRAME = createOutlineTube(createStarShape(0.0754, 0.46), 0.0065);
+
 export const NECKLACE_CHAIN = createTubeGeometry(
   [
     [-0.115, 1.148, 0.105],
@@ -749,3 +772,36 @@ export const MAGIC_SPARKLES = [
   [0.04, -0.1, 0.06],
   [-0.02, 0.24, 0.01]
 ] as const;
+
+export const GLASSES_BRIDGE = createTubeGeometry(
+  [
+    [-0.078, -0.012, 0.43],
+    [-0.04, 0.005, 0.443],
+    [0, 0.011, 0.447],
+    [0.04, 0.005, 0.443],
+    [0.078, -0.012, 0.43]
+  ],
+  0.0075,
+  20,
+  8
+);
+
+function createGlassesTemple(points: [number, number, number][]) {
+  return createTubeGeometry(points, 0.0065, 26, 8);
+}
+
+export const GLASSES_TEMPLE_RIGHT = createGlassesTemple([
+  [0.226, -0.022, 0.428],
+  [0.3, -0.015, 0.388],
+  [0.378, -0.018, 0.19],
+  [0.408, -0.028, 0.035],
+  [0.408, -0.036, -0.02]
+]);
+
+export const GLASSES_TEMPLE_LEFT = createGlassesTemple([
+  [-0.226, -0.022, 0.428],
+  [-0.3, -0.015, 0.388],
+  [-0.378, -0.018, 0.19],
+  [-0.408, -0.028, 0.035],
+  [-0.408, -0.036, -0.02]
+]);

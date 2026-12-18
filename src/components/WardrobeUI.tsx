@@ -6,6 +6,7 @@ import {
   DRESS_COLORS,
   DressStyle,
   EYE_COLORS,
+  GlassesStyle,
   HAIR_COLORS,
   HairStyle,
   HeadwearStyle,
@@ -34,6 +35,7 @@ const TABS: { id: CategoryTab; emoji: string; label: string; color: string }[] =
   { id: 'dress', emoji: '👗', label: '裙子', color: '#ff85c0' },
   { id: 'hair', emoji: '🎀', label: '发型', color: '#ffb84d' },
   { id: 'makeup', emoji: '💄', label: '妆容', color: '#ff7b9f' },
+  { id: 'glasses', emoji: '👓', label: '眼镜', color: '#64b5f6' },
   { id: 'headwear', emoji: '👑', label: '头饰', color: '#ffd43b' },
   { id: 'jewelry', emoji: '💎', label: '首饰', color: '#6ecbff' },
   { id: 'magic', emoji: '🪄', label: '魔法', color: '#b388ff' },
@@ -60,9 +62,12 @@ const PATTERN_ITEMS: { id: PatternStyle; emoji: string; label: string }[] = [
 
 const HAIR_ITEMS: { id: HairStyle; emoji: string; label: string }[] = [
   { id: 'pigtails', emoji: '👧', label: '双马尾' },
+  { id: 'ponytail', emoji: '👱‍♀️', label: '高马尾' },
   { id: 'buns', emoji: '🍡', label: '丸子头' },
+  { id: 'braids', emoji: '🪢', label: '双麻花辫' },
   { id: 'long', emoji: '🧜‍♀️', label: '长卷发' },
   { id: 'bob', emoji: '🍄', label: '波波头' },
+  { id: 'curly', emoji: '🐑', label: '卷卷短发' },
   { id: 'princess', emoji: '👑', label: '公主发' }
 ];
 
@@ -124,6 +129,14 @@ const MAGIC_ITEMS: { id: MagicItemStyle; emoji: string; label: string }[] = [
   { id: 'butterflywand', emoji: '🦋', label: '蝴蝶魔杖' }
 ];
 
+const GLASSES_ITEMS: { id: GlassesStyle; emoji: string; label: string }[] = [
+  { id: 'none', emoji: '🚫', label: '不戴' },
+  { id: 'round', emoji: '🤓', label: '圆框眼镜' },
+  { id: 'heart', emoji: '💖', label: '爱心眼镜' },
+  { id: 'star', emoji: '⭐', label: '星星眼镜' },
+  { id: 'shades', emoji: '🕶️', label: '酷酷墨镜' }
+];
+
 const THEME_ITEMS: ThemeStyle[] = ['sakura', 'frozen', 'starry', 'meadow'];
 
 export function WardrobeUI({
@@ -177,6 +190,7 @@ export function WardrobeUI({
                   title={item.label}
                 >
                   <span className="item-emoji">{item.emoji}</span>
+                  <span className="item-caption">{item.label}</span>
                 </button>
               ))}
             </div>
@@ -242,6 +256,7 @@ export function WardrobeUI({
                   title={item.label}
                 >
                   <span className="item-emoji">{item.emoji}</span>
+                  <span className="item-caption">{item.label}</span>
                 </button>
               ))}
             </div>
@@ -327,6 +342,48 @@ export function WardrobeUI({
           </>
         )}
 
+        {activeTab === 'glasses' && (
+          <>
+            <div className="item-grid">
+              {GLASSES_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`item-card ${
+                    outfit.glasses === item.id ? 'selected' : ''
+                  }`}
+                  onClick={() => onUpdateOutfit({ glasses: item.id })}
+                  aria-label={item.label}
+                  aria-pressed={outfit.glasses === item.id}
+                  title={item.label}
+                >
+                  <span className="item-emoji">{item.emoji}</span>
+                  <span className="item-caption">{item.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="sub-section">
+              <div className="section-label">镜框颜色</div>
+              <div className="swatch-row">
+                {ACCESSORY_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`color-dot ${
+                      outfit.glassesColor === c.hex ? 'selected' : ''
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                    onClick={() => onUpdateOutfit({ glassesColor: c.hex })}
+                    aria-label={c.name}
+                    title={c.name}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
         {activeTab === 'headwear' && (
           <>
             <div className="item-grid">
@@ -343,6 +400,7 @@ export function WardrobeUI({
                   title={item.label}
                 >
                   <span className="item-emoji">{item.emoji}</span>
+                  <span className="item-caption">{item.label}</span>
                 </button>
               ))}
             </div>
@@ -504,6 +562,7 @@ export function WardrobeUI({
                   title={item.label}
                 >
                   <span className="item-emoji">{item.emoji}</span>
+                  <span className="item-caption">{item.label}</span>
                 </button>
               ))}
             </div>
@@ -548,6 +607,7 @@ export function WardrobeUI({
                   title={item.label}
                 >
                   <span className="item-emoji">{item.emoji}</span>
+                  <span className="item-caption">{item.label}</span>
                 </button>
               ))}
             </div>

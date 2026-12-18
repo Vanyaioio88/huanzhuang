@@ -80,6 +80,7 @@ export function App() {
           ref={sceneRef}
           outfit={outfit}
           celebrateTrigger={celebrateTrigger}
+          inspectJewelry={activeTab === 'jewelry'}
         />
 
         {/* Floating Big Action Buttons */}

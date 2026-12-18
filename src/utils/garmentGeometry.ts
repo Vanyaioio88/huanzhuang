@@ -267,7 +267,7 @@ export function createTubeGeometry(
 
 /** A gently shaped doll head: round cheeks, a soft jaw and a small chin. */
 export function createHeadGeometry(): THREE.BufferGeometry {
-  const geometry = new THREE.SphereGeometry(0.42, 48, 40);
+  const geometry = new THREE.SphereGeometry(0.42, 64, 52);
   const position = geometry.getAttribute('position') as THREE.BufferAttribute;
 
   for (let i = 0; i < position.count; i++) {
@@ -278,8 +278,8 @@ export function createHeadGeometry(): THREE.BufferGeometry {
 
     // Full cheeks around the lower-middle of the face.
     const cheek = Math.exp(-Math.pow((ny + 0.26) / 0.3, 2));
-    x *= 1 + cheek * 0.045;
-    z *= 1 + cheek * 0.02;
+    x *= 1 + cheek * 0.05;
+    z *= 1 + cheek * 0.022;
 
     // Taper the jaw into a gentle, rounded chin.
     if (ny < -0.15) {
@@ -290,8 +290,30 @@ export function createHeadGeometry(): THREE.BufferGeometry {
       y *= 0.985;
     }
 
-    // Very slightly flatten the face so eyes sit naturally on its surface.
-    if (z > 0) z *= 0.985;
+    if (z > 0) {
+      // Flatten the overall face plane just a little, then sculpt local
+      // landmarks so the light can describe real depth instead of a decal.
+      z *= 0.985;
+      const ax = Math.abs(x);
+
+      // Gently recessed eye sockets, full cheeks, soft brow and chin.
+      const eyeSocket = Math.exp(
+        -Math.pow((ax - 0.155) / 0.11, 2) - Math.pow((y + 0.035) / 0.082, 2)
+      );
+      const cheekApple = Math.exp(
+        -Math.pow((ax - 0.238) / 0.083, 2) - Math.pow((y + 0.105) / 0.07, 2)
+      );
+      const brow = Math.exp(
+        -Math.pow((ax - 0.14) / 0.14, 2) - Math.pow((y - 0.075) / 0.045, 2)
+      );
+      const chin = Math.exp(-Math.pow(x / 0.11, 2) - Math.pow((y + 0.315) / 0.075, 2));
+
+      z +=
+        -0.012 * eyeSocket +
+        0.013 * cheekApple +
+        0.004 * brow +
+        0.01 * chin;
+    }
 
     position.setXYZ(i, x, y, z);
   }
