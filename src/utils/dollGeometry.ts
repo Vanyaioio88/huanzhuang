@@ -841,7 +841,7 @@ function createHairLockGeometry(
   return geom;
 }
 
-export const BANG_LOCK_CENTER = createHairLockGeometry(0.215, 0.066, 0.032, 0.036);
-export const BANG_LOCK_SIDE = createHairLockGeometry(0.235, 0.072, 0.034, 0.044);
-export const TEMPLE_LOCK = createHairLockGeometry(0.32, 0.076, 0.042, 0.04);
+export const BANG_LOCK_CENTER = createHairLockGeometry(0.265, 0.082, 0.036, 0.045);
+export const BANG_LOCK_SIDE = createHairLockGeometry(0.285, 0.088, 0.038, 0.052);
+export const TEMPLE_LOCK = createHairLockGeometry(0.36, 0.082, 0.044, 0.045);
 
