@@ -9,6 +9,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MAKEUP_LOOKS, OutfitState } from '../types/wardrobe';
 import { getFabricTexture } from '../utils/patterns';
+import { getIrisTexture } from '../utils/eyeTexture';
 import * as G from '../utils/dollGeometry';
 
 interface DollProps {
@@ -268,7 +269,15 @@ function Shoes({ outfit }: { outfit: OutfitState }) {
 /*  Hair                                                                      */
 /* -------------------------------------------------------------------------- */
 
-const BANG_POSITIONS = [-0.255, -0.17, -0.085, 0, 0.085, 0.17, 0.255];
+const BANG_LOCKS = [
+  { x: -0.25, y: 0.215, z: 0.295, rotY: -0.58, rotZ: -0.16, scale: 1.04, side: true },
+  { x: -0.165, y: 0.232, z: 0.348, rotY: -0.34, rotZ: -0.09, scale: 1.0, side: false },
+  { x: -0.082, y: 0.242, z: 0.378, rotY: -0.16, rotZ: -0.05, scale: 0.96, side: false },
+  { x: 0.005, y: 0.244, z: 0.386, rotY: 0.02, rotZ: 0.04, scale: 0.98, side: false },
+  { x: 0.088, y: 0.24, z: 0.376, rotY: 0.18, rotZ: 0.07, scale: 0.95, side: false },
+  { x: 0.168, y: 0.23, z: 0.346, rotY: 0.35, rotZ: 0.11, scale: 1.0, side: false },
+  { x: 0.25, y: 0.215, z: 0.295, rotY: 0.58, rotZ: 0.16, scale: 1.04, side: true }
+] as const;
 
 function Hair({
   outfit,
@@ -302,59 +311,78 @@ function Hair({
         />
       </mesh>
 
-      {/* Smooth, curved fringe */}
-      {BANG_POSITIONS.map((bx) => (
+      {/* Silky sculpted, tapered fringe locks */}
+      {BANG_LOCKS.map((lock, idx) => (
         <mesh
-          key={bx}
-          position={[bx, 0.235 - Math.abs(bx) * 0.1, 0.36 - Math.abs(bx) * 0.33]}
-          rotation={[-0.2, bx * 1.05, 0]}
-          scale={[1.04, 0.9, 0.42]}
+          key={idx}
+          geometry={lock.side ? G.BANG_LOCK_SIDE : G.BANG_LOCK_CENTER}
+          position={[lock.x, lock.y, lock.z]}
+          rotation={[-0.22, lock.rotY, lock.rotZ]}
+          scale={lock.scale}
           material={material}
           castShadow
-        >
-          <sphereGeometry args={[0.079, 24, 20]} />
-        </mesh>
+        />
       ))}
 
-      {/* Temple strands framing the cheeks */}
+      {/* Tapered temple strands framing the cheeks */}
       {[-1, 1].map((side) => (
         <group key={side}>
           <mesh
-            position={[side * 0.382, 0.05, 0.125]}
-            rotation={[0.08, side * 0.45, side * -0.08]}
-            scale={[0.72, 1.38, 0.62]}
+            geometry={G.TEMPLE_LOCK}
+            position={[side * 0.382, 0.02, 0.135]}
+            rotation={[0.08, side * 0.58, side * -0.06]}
             material={material}
             castShadow
-          >
-            <sphereGeometry args={[0.098, 24, 20]} />
-          </mesh>
+          />
           <mesh
-            position={[side * 0.396, -0.115, 0.092]}
-            rotation={[0.12, side * 0.42, side * -0.12]}
-            scale={[0.58, 1.25, 0.52]}
+            geometry={G.BANG_LOCK_SIDE}
+            position={[side * 0.398, -0.145, 0.095]}
+            rotation={[0.12, side * 0.52, side * -0.12]}
+            scale={[0.82, 0.92, 0.85]}
             material={material}
             castShadow
-          >
-            <sphereGeometry args={[0.077, 22, 18]} />
-          </mesh>
+          />
         </group>
       ))}
 
-      {/* 1 · Twin pigtails */}
+      {/* 1 · Twin pigtails with cute mini ribbon bows */}
       {outfit.hairStyle === 'pigtails' && (
         <group>
           {[-1, 1].map((side) => (
             <group key={side} position={[side * 0.44, 0.14, -0.06]}>
               <mesh position={[side * 0.02, 0, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
-                <torusGeometry args={[0.072, 0.026, 12, 24]} />
+                <torusGeometry args={[0.072, 0.024, 12, 24]} />
                 <meshPhysicalMaterial
                   color={outfit.dressColor}
-                  roughness={0.36}
-                  sheen={0.5}
+                  roughness={0.34}
+                  sheen={0.55}
                   sheenColor="#ffffff"
-                  clearcoat={0.08}
+                  clearcoat={0.14}
                 />
               </mesh>
+              {/* Cute mini ribbon bow on each hair tie */}
+              <group position={[side * 0.03, 0.068, 0.04]} rotation={[0, side * 0.4, side * -0.2]}>
+                {[-1, 1].map((wing) => (
+                  <mesh
+                    key={wing}
+                    position={[wing * 0.036, 0, 0]}
+                    rotation={[0, 0, wing * -0.25]}
+                    scale={[1.2, 0.78, 0.45]}
+                    castShadow
+                  >
+                    <sphereGeometry args={[0.034, 14, 12]} />
+                    <meshPhysicalMaterial
+                      color={outfit.dressColor}
+                      roughness={0.36}
+                      sheen={0.55}
+                      sheenColor="#ffffff"
+                    />
+                  </mesh>
+                ))}
+                <mesh position={[0, 0, 0.015]} material={PEARL_MATERIAL}>
+                  <sphereGeometry args={[0.017, 12, 10]} />
+                </mesh>
+              </group>
               <mesh
                 position={[side * 0.1, -0.06, -0.02]}
                 rotation={[0, 0, side * 0.24]}
@@ -681,29 +709,50 @@ function Headwear({ outfit }: { outfit: OutfitState }) {
       {outfit.headwear === 'tiara' && (
         <group position={[0, 0.44, 0.075]} rotation={[-0.12, 0, 0]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <torusGeometry args={[0.18, 0.022, 12, 36]} />
+            <torusGeometry args={[0.184, 0.02, 14, 42]} />
             {jewelMaterial}
           </mesh>
-          {[-0.12, 0, 0.12].map((x, i) => (
-            <mesh
-              key={x}
-              position={[x, i === 1 ? 0.11 : 0.068, 0.14 - Math.abs(x) * 0.4]}
-              castShadow
-            >
-              <coneGeometry args={[i === 1 ? 0.052 : 0.038, i === 1 ? 0.18 : 0.12, 20]} />
-              {jewelMaterial}
-            </mesh>
+          {/* 5 graceful royal peaks with luminous pearl tips */}
+          {[
+            { x: -0.155, h: 0.095, r: 0.028, z: 0.075 },
+            { x: -0.092, h: 0.135, r: 0.035, z: 0.132 },
+            { x: 0, h: 0.19, r: 0.048, z: 0.158 },
+            { x: 0.092, h: 0.135, r: 0.035, z: 0.132 },
+            { x: 0.155, h: 0.095, r: 0.028, z: 0.075 }
+          ].map((peak, i) => (
+            <group key={i} position={[peak.x, peak.h * 0.5 + 0.01, peak.z]}>
+              <mesh castShadow>
+                <coneGeometry args={[peak.r, peak.h, 20]} />
+                {jewelMaterial}
+              </mesh>
+              <mesh position={[0, peak.h * 0.5 + 0.012, 0]} material={PEARL_MATERIAL}>
+                <sphereGeometry args={[i === 2 ? 0.022 : 0.016, 14, 12]} />
+              </mesh>
+            </group>
           ))}
-          <mesh position={[0, 0.105, 0.15]}>
-            <octahedronGeometry args={[0.041, 1]} />
+          {/* Center pink diamond gem & side accent gems */}
+          <mesh position={[0, 0.105, 0.185]}>
+            <octahedronGeometry args={[0.038, 1]} />
             <meshPhysicalMaterial
               color="#ff66b2"
               emissive="#ff4da6"
-              emissiveIntensity={0.38}
-              roughness={0.12}
-              clearcoat={0.5}
+              emissiveIntensity={0.4}
+              roughness={0.1}
+              clearcoat={0.7}
             />
           </mesh>
+          {[-0.092, 0.092].map((x) => (
+            <mesh key={x} position={[x, 0.068, 0.156]}>
+              <octahedronGeometry args={[0.022, 1]} />
+              <meshPhysicalMaterial
+                color="#9ce0ff"
+                emissive="#66ccff"
+                emissiveIntensity={0.35}
+                roughness={0.12}
+                clearcoat={0.7}
+              />
+            </mesh>
+          ))}
         </group>
       )}
 
@@ -1599,16 +1648,18 @@ export function Doll({ outfit, celebrateTrigger, inspectJewelry = false }: DollP
     () =>
       new THREE.MeshPhysicalMaterial({
         color: outfit.hairColor,
-        roughness: 0.48,
-        clearcoat: 0.18,
-        clearcoatRoughness: 0.5,
-        sheen: 0.25,
-        sheenColor: new THREE.Color('#ffffff'),
-        sheenRoughness: 0.8,
+        roughness: 0.42,
+        clearcoat: 0.28,
+        clearcoatRoughness: 0.36,
+        sheen: 0.42,
+        sheenColor: new THREE.Color('#fff4fa'),
+        sheenRoughness: 0.55,
         side: THREE.DoubleSide
       }),
     [outfit.hairColor]
   );
+
+  const irisTexture = useMemo(() => getIrisTexture(outfit.eyeColor), [outfit.eyeColor]);
 
   const jewelryMaterial = useFreshMaterial(
     () =>
@@ -1848,14 +1899,20 @@ export function Doll({ outfit, celebrateTrigger, inspectJewelry = false }: DollP
             >
               <capsuleGeometry args={[0.053, 0.24, 10, 20]} />
             </mesh>
-            <mesh
-              position={[0, -0.365, 0]}
-              material={SKIN_MATERIAL}
-              castShadow
-              receiveShadow
-            >
-              <sphereGeometry args={[0.064, 22, 18]} />
-            </mesh>
+            {/* Sculpted mitten chibi hand with tiny thumb bud */}
+            <group position={[0, -0.365, 0]}>
+              <mesh material={SKIN_MATERIAL} scale={[0.96, 1.06, 0.92]} castShadow receiveShadow>
+                <sphereGeometry args={[0.063, 22, 18]} />
+              </mesh>
+              <mesh
+                position={[side * -0.044, 0.012, 0.032]}
+                rotation={[0.2, 0, side * 0.55]}
+                material={SKIN_MATERIAL}
+                castShadow
+              >
+                <capsuleGeometry args={[0.02, 0.028, 8, 12]} />
+              </mesh>
+            </group>
             <ArmJewelry outfit={outfit} metalMaterial={jewelryMaterial} />
             {side === 1 && outfit.magicItem !== 'none' && (
               <group ref={magicRef} position={[0, -0.365, 0]} rotation={[0, 0, -0.68]}>
@@ -2095,16 +2152,24 @@ export function Doll({ outfit, celebrateTrigger, inspectJewelry = false }: DollP
       <group ref={headRef} position={[0, 1.56, 0]}>
         <mesh geometry={G.HEAD} material={SKIN_MATERIAL} castShadow receiveShadow />
 
-        {/* Ears */}
+        {/* Ears with inner shading & cute pearl stud earrings */}
         {[-1, 1].map((side) => (
-          <mesh
-            key={side}
-            position={[side * 0.409, -0.03, -0.02]}
-            material={SKIN_MATERIAL}
-            castShadow
-          >
-            <sphereGeometry args={[0.065, 22, 18]} />
-          </mesh>
+          <group key={side} position={[side * 0.409, -0.03, -0.02]}>
+            <mesh material={SKIN_MATERIAL} castShadow>
+              <sphereGeometry args={[0.065, 22, 18]} />
+            </mesh>
+            <mesh position={[side * 0.018, -0.004, 0.04]} scale={[0.6, 0.72, 0.35]}>
+              <sphereGeometry args={[0.038, 14, 12]} />
+              <meshStandardMaterial color="#f2bba2" roughness={0.75} />
+            </mesh>
+            {(outfit.necklace !== 'none' ||
+              outfit.bracelet !== 'none' ||
+              outfit.ring !== 'none') && (
+              <mesh position={[side * 0.018, -0.056, 0.024]} material={PEARL_MATERIAL} castShadow>
+                <sphereGeometry args={[0.02, 14, 12]} />
+              </mesh>
+            )}
+          </group>
         ))}
 
         {/* Soft eyeshadow, tinted by the selected makeup look */}
@@ -2127,7 +2192,7 @@ export function Doll({ outfit, celebrateTrigger, inspectJewelry = false }: DollP
           </mesh>
         ))}
 
-        {/* Eyes: sclera, iris, pupil, catchlights and a soft lash line */}
+        {/* Luminous BJD Eyes: glossy sclera, jewel-gradient iris, clearcoat cornea, catchlights & curled lashes */}
         {[-1, 1].map((side) => {
           const eyeRef = side < 0 ? leftEyeRef : rightEyeRef;
           return (
@@ -2137,39 +2202,75 @@ export function Doll({ outfit, celebrateTrigger, inspectJewelry = false }: DollP
               position={[side * 0.152, -0.035, 0.371]}
               rotation={[0, side * 0.3, 0]}
             >
-              <mesh scale={[0.077, 0.096, 0.023]}>
+              {/* Sclera */}
+              <mesh scale={[0.079, 0.098, 0.024]}>
                 <sphereGeometry args={[1, 36, 26, -Math.PI / 2]} />
                 <meshPhysicalMaterial
-                  color="#fffaf7"
-                  roughness={0.3}
-                  clearcoat={0.45}
-                  clearcoatRoughness={0.2}
+                  color="#fffbfa"
+                  roughness={0.22}
+                  clearcoat={0.6}
+                  clearcoatRoughness={0.14}
                 />
               </mesh>
-              <mesh position={[0, -0.004, 0.012]} scale={[0.059, 0.078, 0.023]}>
-                <sphereGeometry args={[1, 32, 24, -Math.PI / 2]} />
+              {/* Detailed BJD Jewel-Gradient Iris */}
+              <mesh position={[0, -0.005, 0.025]} scale={[0.062, 0.081, 1]}>
+                <circleGeometry args={[1, 40]} />
+                <meshStandardMaterial
+                  map={irisTexture}
+                  roughness={0.18}
+                  metalness={0.05}
+                />
+              </mesh>
+              {/* Glossy transparent cornea dome for studio catchlight reflections */}
+              <mesh position={[0, -0.004, 0.015]} scale={[0.064, 0.083, 0.022]}>
+                <sphereGeometry args={[1, 28, 22, -Math.PI / 2]} />
                 <meshPhysicalMaterial
-                  color={outfit.eyeColor}
-                  roughness={0.13}
-                  clearcoat={0.55}
-                  clearcoatRoughness={0.16}
+                  color="#ffffff"
+                  transparent
+                  opacity={0.16}
+                  roughness={0.04}
+                  clearcoat={1}
+                  clearcoatRoughness={0.04}
+                  depthWrite={false}
                 />
               </mesh>
-              <mesh position={[0, -0.008, 0.026]} scale={[0.035, 0.047, 0.01]}>
-                <sphereGeometry args={[1, 24, 18, -Math.PI / 2]} />
-                <meshBasicMaterial color="#140c18" />
-              </mesh>
-              <mesh position={[-0.02, 0.027, 0.036]}>
-                <sphereGeometry args={[0.019, 16, 12]} />
+              {/* Primary & secondary crisp anime catchlights */}
+              <mesh position={[-0.022, 0.028, 0.038]}>
+                <sphereGeometry args={[0.02, 16, 12]} />
                 <meshBasicMaterial color="#ffffff" toneMapped={false} />
               </mesh>
-              <mesh position={[0.018, -0.022, 0.034]}>
-                <sphereGeometry args={[0.009, 12, 10]} />
+              <mesh position={[0.02, -0.022, 0.036]}>
+                <sphereGeometry args={[0.01, 12, 10]} />
+                <meshBasicMaterial color="#fff6fc" toneMapped={false} />
+              </mesh>
+              <mesh position={[0.024, 0.032, 0.037]}>
+                <sphereGeometry args={[0.0065, 10, 8]} />
                 <meshBasicMaterial color="#ffffff" toneMapped={false} />
               </mesh>
-              <mesh position={[0, 0.012, 0.032]} rotation={[0.08, 0, 0]}>
-                <torusGeometry args={[0.085, 0.007, 8, 32, Math.PI]} />
-                <meshStandardMaterial color="#36223c" roughness={0.38} />
+              {/* Upper lash line */}
+              <mesh position={[0, 0.011, 0.033]} rotation={[0.08, 0, 0]}>
+                <torusGeometry args={[0.086, 0.008, 8, 32, Math.PI]} />
+                <meshStandardMaterial color="#2d1c33" roughness={0.35} />
+              </mesh>
+              {/* Delicate curled outer-corner eyelashes */}
+              <mesh
+                position={[side * 0.088, 0.026, 0.033]}
+                rotation={[0, 0, side * -0.58]}
+              >
+                <capsuleGeometry args={[0.0048, 0.026, 6, 10]} />
+                <meshStandardMaterial color="#2d1c33" roughness={0.35} />
+              </mesh>
+              <mesh
+                position={[side * 0.082, 0.048, 0.032]}
+                rotation={[0, 0, side * -0.34]}
+              >
+                <capsuleGeometry args={[0.004, 0.022, 6, 10]} />
+                <meshStandardMaterial color="#2d1c33" roughness={0.35} />
+              </mesh>
+              {/* Subtle soft double-eyelid crease */}
+              <mesh position={[0, 0.036, 0.028]} rotation={[0.14, 0, 0]}>
+                <torusGeometry args={[0.082, 0.0032, 8, 28, Math.PI * 0.78]} />
+                <meshStandardMaterial color="#e2a896" transparent opacity={0.55} roughness={0.7} />
               </mesh>
             </group>
           );

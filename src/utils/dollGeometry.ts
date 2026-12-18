@@ -805,3 +805,43 @@ export const GLASSES_TEMPLE_LEFT = createGlassesTemple([
   [-0.408, -0.028, 0.035],
   [-0.408, -0.036, -0.02]
 ]);
+
+/**
+ * A sculpted, tapered hair lock that curves gently to hug the forehead or
+ * cheeks, replacing spherical "bead" bangs with soft BJD-style strands.
+ */
+function createHairLockGeometry(
+  length = 0.21,
+  maxWidth = 0.068,
+  maxThickness = 0.034,
+  curveBack = 0.038
+): THREE.BufferGeometry {
+  const geom = new THREE.SphereGeometry(1, 20, 20);
+  const pos = geom.getAttribute('position') as THREE.BufferAttribute;
+
+  for (let i = 0; i < pos.count; i++) {
+    const ux = pos.getX(i);
+    const uy = pos.getY(i); // +1 at root, -1 at tip
+    const uz = pos.getZ(i);
+
+    const t = (1 - uy) * 0.5; // 0 at root, 1 at tip
+    const widthProfile = Math.sin(Math.pow(t, 0.72) * Math.PI) * (1 - 0.18 * t);
+    const thickProfile = Math.sin(Math.pow(t, 0.78) * Math.PI);
+
+    const x = ux * maxWidth * Math.max(0.08, widthProfile);
+    const y = uy * (length * 0.5);
+    const archZ = -curveBack * Math.pow(uy, 2);
+    const z = uz * maxThickness * Math.max(0.12, thickProfile) + archZ;
+
+    pos.setXYZ(i, x, y, z);
+  }
+
+  geom.computeVertexNormals();
+  geom.computeBoundingSphere();
+  return geom;
+}
+
+export const BANG_LOCK_CENTER = createHairLockGeometry(0.215, 0.066, 0.032, 0.036);
+export const BANG_LOCK_SIDE = createHairLockGeometry(0.235, 0.072, 0.034, 0.044);
+export const TEMPLE_LOCK = createHairLockGeometry(0.32, 0.076, 0.042, 0.04);
+
